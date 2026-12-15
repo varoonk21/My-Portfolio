@@ -2,23 +2,46 @@
 <html lang="en">
   <head>
     <link rel="shortcut icon" href="/svg/favicon2.svg" type="image/x-icon" />
+    <link
+      rel="preload"
+      href="/fonts/CabinetGrotesk-Variable.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="preload" href="/img/hero-poster.webp" as="image" fetchpriority="high" />
+    <!-- Icons load from the Iconify API at runtime -->
+    <link rel="preconnect" href="https://api.iconify.design" crossorigin />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <meta
       name="description"
-      content="Passionate full-stack developer skilled in JavaScript, Node.js, React, and MongoDB."
+      content="Varoon Kumar — full-stack developer and video editor, final-year Software Engineering student at MUET Jamshoro. Building web products with React, TypeScript, Node.js, and MongoDB."
     />
     <!-- og tags -->
-    <meta property="og:title" content="Varoon Kumar – Frontend Developer & Video Editor" />
+    <meta property="og:title" content="Varoon Kumar – Full-Stack Developer & Video Editor" />
     <meta
       property="og:description"
-      content="Passionate full-stack developer skilled in JavaScript, Node.js, React, and MongoDB."
+      content="Final-year Software Engineering student at MUET Jamshoro building full-stack web products with React, TypeScript, Node.js, and MongoDB."
     />
-    <meta property="og:image" content="https://varoon.site/img/me.webp" />
-    <meta property="og:url" content="https://varoon.site/" />
+    <meta property="og:image" content="https://varoonkumar.dev/img/me.webp" />
+    <meta property="og:url" content="https://varoonkumar.dev/" />
     <meta property="og:type" content="website" />
-    <title>Varoon Kumar | Frontend Developer & Video Editor</title>
+    <title>Varoon Kumar | Full-Stack Developer & Video Editor</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Varoon Kumar",
+        "url": "https://varoonkumar.dev/",
+        "jobTitle": "Software Engineering & Visual Artist",
+        "sameAs": [
+          "https://github.com/varoonk21",
+          "https://www.linkedin.com/in/varoonk21/"
+        ]
+      }
+    </script>
   </head>
 
   <body>
