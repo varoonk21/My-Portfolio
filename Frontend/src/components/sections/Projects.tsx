@@ -1,9 +1,8 @@
 import { useState } from "react";
-// @ts-ignore
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { SPRING_SNAPPY, CROSS_FADE } from "../../utils/motion";
 import WebProjects from "../projects/WebProjects";
 import DriveProjects from "../projects/DriveProjects";
-import { useDriveVideos } from "../../hooks/useDriveVideos";
 type MainTab = "web" | "video";
 
 const MAIN_TABS: { id: MainTab; label: string }[] = [
@@ -24,67 +23,75 @@ const TAB_DESCRIPTIONS: Record<MainTab, { heading: string; sub: string }> = {
 
 export default function Projects() {
   const [activeTab, setActiveTab] = useState<MainTab>("web");
+  const reduceMotion = useReducedMotion();
 
-  // Boot up the global Drive API fetch the moment this section mounts!
-  // This allows videos to load in the background before the user even clicks the 'Video' tab.
-  useDriveVideos();
+  // Drive videos fetch lazily when the Video tab opens (DriveProjects),
+  // so the backend is never called — and never errors — on page load.
   return (
-    <section
-      className="w-full bg-white text-neutral-800 dark:bg-[#1e1e1e] dark:text-white md:px-16 py-18 px-6"
-      id="projects"
-    >
-      <div className="max-w-full flex flex-col">
-        <AnimatePresence mode="wait">
+    <section id="projects"className="section-shell section-alt text-neutral-800">
+      <div className="section-container">
+        <AnimatePresence mode="popLayout"initial={false}>
           <motion.div
             key={activeTab + "-header"}
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.2 }}
-            className="mb-10"
+            exit={{ opacity: 0, y: reduceMotion ? 0 : -8 }}
+            transition={reduceMotion ? CROSS_FADE : SPRING_SNAPPY}
+            className="mb-12"
           >
-            <h2 className="text-4xl md:text-5xl cabinet font-extrabold tracking-tight text-neutral-800 dark:text-white">
+            <p className="section-eyebrow">Selected Work</p>
+            <h2 className="section-title mt-3">
               {TAB_DESCRIPTIONS[activeTab].heading}
             </h2>
-            <p className="mt-4 cabinet text-lg text-neutral-700 max-w-2xl leading-relaxed">
+            <p className="section-subtitle mt-4">
               {TAB_DESCRIPTIONS[activeTab].sub}
             </p>
           </motion.div>
         </AnimatePresence>
 
-        {/* Main Tab Bar */}
-        <div className="flex items-end gap-8 border-b border-neutral-200 dark:border-white/10 mb-6">
+        {/* Main tab bar */}
+        <div
+          role="tablist"
+          aria-label="Project categories"
+          className="mb-8 flex items-end gap-2 border-b border-black/10"
+        >
           {MAIN_TABS.map((tab) => (
             <button
               key={tab.id}
+              type="button"
+              role="tab"
+              id={`projects-tab-${tab.id}`}
+              aria-selected={activeTab === tab.id}
+              aria-controls={`projects-panel-${tab.id}`}
               onClick={() => setActiveTab(tab.id)}
-              className={`relative pb-3.5 text-md font-semibold tracking-wide transition-colors duration-200 cursor-pointer
-                                ${
-                                  activeTab === tab.id
-                                    ? "text-neutral-900 dark:text-white"
-                                    : "text-neutral-400 dark:text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-300"
-                                }`}
+              className={`pressable relative inline-flex min-h-11 items-center px-4 pb-3 pt-2 text-[15px] font-semibold tracking-[-0.01em] ${
+                activeTab === tab.id
+                  ? "text-neutral-900"
+                  : "text-neutral-600 hover:text-neutral-900"
+              }`}
             >
               {tab.label}
               {activeTab === tab.id && (
                 <motion.span
                   layoutId="active-tab-underline"
-                  className="absolute bottom-0 left-0 right-0 h-[2.5px] rounded-full bg-neutral-900 dark:bg-white"
-                  transition={{ type: "spring", stiffness: 400, damping: 35 }}
+                  className="absolute inset-x-3 bottom-0 h-[2.5px] rounded-full bg-neutral-900"
+                  transition={reduceMotion ? CROSS_FADE : SPRING_SNAPPY}
                 />
               )}
             </button>
           ))}
         </div>
 
-        {/* Tab Panels */}
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="popLayout"initial={false}>
           <motion.div
             key={activeTab}
-            initial={{ opacity: 0, y: 18 }}
+            role="tabpanel"
+            id={`projects-panel-${activeTab}`}
+            aria-labelledby={`projects-tab-${activeTab}`}
+            initial={{ opacity: 0, y: reduceMotion ? 0 : 12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -18 }}
-            transition={{ duration: 0.25 }}
+            exit={{ opacity: 0, y: reduceMotion ? 0 : -12 }}
+            transition={reduceMotion ? CROSS_FADE : SPRING_SNAPPY}
           >
             {activeTab === "web" && <WebProjects />}
             {activeTab === "video" && <DriveProjects />}

@@ -1,0 +1,70 @@
+[
+  {
+    "id": "autosocial",
+    "title": "AutoSocial",
+    "context": "Final year project · Team lead",
+    "period": "Final Year Project",
+    "description": "AI-powered social publishing platform that generates captions, hashtags, and images, then schedules and publishes content across Meta, X, and LinkedIn from one dashboard, with a media library, brand kit, and analytics.",
+    "tech": [
+      "React 19",
+      "TypeScript",
+      "Tailwind CSS",
+      "Node.js",
+      "Express.js",
+      "MongoDB",
+      "OpenAI API"
+    ],
+    "imageUrl": "",
+    "links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/varoonk21/AutoSocial"
+      }
+    ]
+  },
+  {
+    "id": "ats-resume-builder",
+    "title": "ATS-Friendly Resume Builder",
+    "context": "Personal project",
+    "period": "Feb – Mar 2026",
+    "description": "Client-side resume builder for creating ATS-optimized resumes with a real-time split-screen preview and PDF export generated in the browser.",
+    "tech": [
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Firebase"
+    ],
+    "imageUrl": "https://raw.githubusercontent.com/varoonk21/Resume-builder/main/assets/preview.webp",
+    "links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/varoonk21/Resume-builder"
+      }
+    ]
+  },
+  {
+    "id": "uniride",
+    "title": "UniRide",
+    "context": "Hack for Humanity 2025 · 20th place, Public Voting Winner",
+    "period": "Hack for Humanity 2025",
+    "description": "Student ride pooling platform for university commuting, with real-time ride updates powered by Socket.IO.",
+    "tech": [
+      "Node.js",
+      "Express.js",
+      "MongoDB",
+      "Socket.IO",
+      "Tailwind CSS"
+    ],
+    "imageUrl": "",
+    "links": [
+      {
+        "label": "Live demo",
+        "url": "https://uniride.sunjay.xyz"
+      },
+      {
+        "label": "DevPost",
+        "url": "https://devpost.com/software/ride-sharing-website"
+      }
+    ]
+  }
+]
