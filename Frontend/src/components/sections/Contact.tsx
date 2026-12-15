@@ -3,88 +3,94 @@ import EmailSuccess from "../cards/EmailSuccess";
 import User from "../../data/user.json";
 
 interface ErrorInterface {
-  nameError: boolean;
-  emailError: boolean;
-  emailErrorMessage: string;
-  messageError: boolean;
+  nameError: string;
+  emailError: string;
+  messageError: string;
 }
+
+// Mirrors the server-side limits in Backend/controllers/email.controllers.js
+const LIMITS = { name: 100, email: 254, message: 5000 };
 
 export default function Contact() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  // Honeypot: hidden from people, filled by bots; server drops those.
+  const [website, setWebsite] = useState("");
   const [error, setError] = useState<ErrorInterface>({
-    nameError: false,
-    emailError: false,
-    emailErrorMessage: "",
-    messageError: false,
+    nameError: "",
+    emailError: "",
+    messageError: "",
   });
+  const [submitError, setSubmitError] = useState("");
   const [isSucess, setIsSucess] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const formSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const formSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!name.trim()) {
-      setError((prev) => ({ ...prev, nameError: true }));
-      return;
-    }
-    if (!email.trim()) {
-      setError((prev) => ({ ...prev, emailError: true, emailErrorMessage: "This Field is required" }));
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setError((prev) => ({ ...prev, emailError: true, emailErrorMessage: "Please enter a valid email address" }));
-      return;
-    }
-    if (!message.trim()) {
-      setError((prev) => ({ ...prev, messageError: true }));
-      return;
-    }
+    const nextError: ErrorInterface = { nameError: "", emailError: "", messageError: ""};
+    if (!name.trim()) nextError.nameError = "This field is required";
+    else if (name.trim().length > LIMITS.name)
+      nextError.nameError = `Please keep your name under ${LIMITS.name} characters`;
+    if (!email.trim()) nextError.emailError = "This field is required";
+    else if (email.trim().length > LIMITS.email)
+      nextError.emailError = "That email address is too long";
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
+      nextError.emailError = "Please enter a valid email address";
+    if (!message.trim()) nextError.messageError = "This field is required";
+    else if (message.trim().length > LIMITS.message)
+      nextError.messageError = `Please keep your message under ${LIMITS.message} characters`;
+    setError(nextError);
+    if (nextError.nameError || nextError.emailError || nextError.messageError) return;
 
+    setSubmitError("");
     setIsSubmitting(true);
-    fetch(`${import.meta.env.VITE_BACKEND_URL}/api/email`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        name: name,
-        email: email,
-        message: message,
-      }),
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error("Something wrong happened!");
-        return res.json();
-      })
-      .then((data) => {
-        console.log(data);
-        setEmail("");
-        setName("");
-        setMessage("");
-        setIsSucess(true);
-        setIsSubmitting(false);
-        setTimeout(() => setIsSucess(false), 12000);
-      })
-      .catch((error) => {
-        console.log(error);
-        setIsSubmitting(false);
+    try {
+      const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/email`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          message: message.trim(),
+          website,
+        }),
       });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error(
+          res.status === 429
+            ? "Too many messages. Please try again later."
+            : data?.message || "Something went wrong. Please try again."
+        );
+      }
+      setEmail("");
+      setName("");
+      setMessage("");
+      setWebsite("");
+      setIsSucess(true);
+      setTimeout(() => setIsSucess(false), 12000);
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error && err.message
+          ? err.message
+          : "Something went wrong. Please try again."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
-    <section
-      className=" bg-[#f0f0f0] text-neutral-800 md:px-16 md:py-20 sm:p-12 p-6 pb-12 dark:bg-[#1e1e1e] dark:text-[#f8f8f8] transition-colors"
-      id="contact"
-    >
-      <h2 className="text-4xl md:text-5xl cabinet text-start font-bold">Get In Touch</h2>
+    <section id="contact"className="section-shell bg-white text-neutral-800">
+      <div className="section-container">
+      <p className="section-eyebrow">Contact</p>
+      <h2 className="section-title mt-3">Get In Touch</h2>
 
-      <div className="h-1 w-36 md:w-48  bg-neutral-900 rounded-full " />
-
-      <div className="w-full mx-auto grid md:grid-cols-[1fr_1.5fr] gap-4 lg:gap-24 items-start">
+      <div className="mt-12 grid items-start gap-12 md:grid-cols-[1fr_1.4fr] lg:gap-20">
         {/* Contact Informantion */}
         <div className="flex-1">
-          <p className="text-lg my-8 text-neutral-600 leading-relaxed">
+          <p className="section-subtitle">
             Ready to start your next project? I'd love to hear about your ideas and discuss how we can bring them to
             life.
           </p>
@@ -92,10 +98,10 @@ export default function Contact() {
           {/* email */}
           <a
             href={`mailto:${User.contact.email}`}
-            className="flex items-center mt-6 space-x-4 hover:translate-x-1 transition-all duration-200 rounded-lg"
+            className="pressable pressable-lg group mt-2 flex min-h-14 items-center gap-4 rounded-[1rem] py-2 hover:translate-x-1"
           >
-            <div className=" bg-neutral-800 p-2 rounded-lg text-white items-center ">
-              <svg
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[1rem] bg-neutral-900 text-white shadow-[var(--shadow-soft)]">
+              <svg aria-hidden="true"
                 xmlns="http://www.w3.org/2000/svg"
                 className="w-6 h-6"
                 fill="none"
@@ -103,14 +109,14 @@ export default function Contact() {
                 stroke="currentColor"
                 strokeWidth="2"
               >
-                <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                <rect width="20"height="16"x="2"y="4"rx="2"></rect>
                 <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
               </svg>
             </div>
 
             <div className="flex flex-col">
-              <p className="text-lg font-medium">Email</p>
-              <p>{User.contact.email}</p>
+              <p className="text-[15px] font-semibold text-neutral-900">Email</p>
+              <p className="text-[15px] text-neutral-700">{User.contact.email}</p>
             </div>
           </a>
 
@@ -118,10 +124,10 @@ export default function Contact() {
 
           <a
             href={`tel:${User.contact.phone}`}
-            className="flex items-center mt-6 space-x-4 hover:translate-x-1 transition-all duration-200 rounded-lg"
+            className="pressable pressable-lg group mt-2 flex min-h-14 items-center gap-4 rounded-[1rem] py-2 hover:translate-x-1"
           >
-            <div className=" bg-neutral-800 p-2 rounded-lg text-white items-center ">
-              <svg
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[1rem] bg-neutral-900 text-white shadow-[var(--shadow-soft)]">
+              <svg aria-hidden="true"
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"
                 height="24"
@@ -137,16 +143,16 @@ export default function Contact() {
             </div>
 
             <div className="flex flex-col">
-              <p className="text-lg font-medium">Phone</p>
-              <p>{User.contact.phone}</p>
+              <p className="text-[15px] font-semibold text-neutral-900">Phone</p>
+              <p className="text-[15px] text-neutral-700">{User.contact.phone}</p>
             </div>
           </a>
 
           {/* Location */}
 
-          <div className="flex items-center mt-6 space-x-4">
-            <div className=" bg-neutral-800 p-2 rounded-lg text-white items-center ">
-              <svg
+          <div className="mt-2 flex min-h-14 items-center gap-4 py-2">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[1rem] bg-neutral-900 text-white shadow-[var(--shadow-soft)]">
+              <svg aria-hidden="true"
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"
                 height="24"
@@ -158,28 +164,28 @@ export default function Contact() {
                 strokeLinejoin="round"
               >
                 <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
-                <circle cx="12" cy="10" r="3"></circle>
+                <circle cx="12"cy="10"r="3"></circle>
               </svg>
             </div>
 
             <div className="flex flex-col">
-              <p className="text-lg font-medium">Location</p>
-              <p>{User.location}</p>
+              <p className="text-[15px] font-semibold text-neutral-900">Location</p>
+              <p className="text-[15px] text-neutral-700">{User.location}</p>
             </div>
           </div>
 
-          <div className="mt-6">
-            <h3 className="text-lg font-semibold">Connect With Me</h3>
-            <div className="flex mt-4 space-x-4">
+          <div className="mt-10">
+            <h3 className="cabinet text-lg font-semibold tracking-[-0.02em] text-neutral-900">Connect With Me</h3>
+            <div className="mt-4 flex gap-3">
               <a
                 href={User.social.github.url}
                 rel="noopener noreferrer"
-                aria-label="Visit Varoon Kumar's Github profile"
+                aria-label="Visit Varoon Kumar's GitHub profile"
                 target="_blank"
-                className="p-3 hover:scale-110 active:bg-transparent dark:hover:text-white dark:active:text-white bg-neutral-200 text-[#3d3d3d] dark:bg-gray-50 rounded-full"
+                className="icon-btn bg-white text-neutral-800 shadow-[var(--shadow-soft)] ring-1 ring-black/[0.06] hover:bg-neutral-900 hover:text-white"
               >
                 {/* github */}
-                <svg
+                <svg aria-hidden="true"
                   xmlns="http://www.w3.org/2000/svg"
                   className="w-5 h-5"
                   viewBox="0 0 24 24"
@@ -197,11 +203,11 @@ export default function Contact() {
               <a
                 href={User.social.linkedin}
                 rel="noopener noreferrer"
-                aria-label="Visit Varoon Kumar's Linkedin profile"
+                aria-label="Visit Varoon Kumar's LinkedIn profile"
                 target="_blank"
-                className="p-3 hover:scale-110 active:bg-transparent bg-neutral-200 dark:hover:text-white dark:active:text-white dark:bg-neutral-50 text-[#3d3d3d] rounded-full"
+                className="icon-btn bg-white text-neutral-800 shadow-[var(--shadow-soft)] ring-1 ring-black/[0.06] hover:bg-neutral-900 hover:text-white"
               >
-                <svg
+                <svg aria-hidden="true"
                   xmlns="http://www.w3.org/2000/svg"
                   className="h-5 w-5"
                   viewBox="0 0 24 24"
@@ -212,20 +218,20 @@ export default function Contact() {
                   strokeLinejoin="round"
                 >
                   <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
-                  <rect width="4" height="12" x="2" y="9"></rect>
-                  <circle cx="4" cy="4" r="2"></circle>
+                  <rect width="4"height="12"x="2"y="9"></rect>
+                  <circle cx="4"cy="4"r="2"></circle>
                 </svg>
               </a>
 
               <a
                 href={User.contact.whatsapp}
                 rel="noopener noreferrer"
-                aria-label="Text Varoon Kumar on Whatsapp"
+                aria-label="Text Varoon Kumar on WhatsApp"
                 target="_blank"
-                className="p-3 hover:scale-110 active:bg-transparent bg-neutral-200 dark:hover:text-white dark:active:text-white dark:bg-neutral-50 text-[#3d3d3d] rounded-full"
+                className="icon-btn bg-white text-neutral-800 shadow-[var(--shadow-soft)] ring-1 ring-black/[0.06] hover:bg-neutral-900 hover:text-white"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
-                  <path d="M12.04 2C6.55 2 2.1 6.46 2.1 11.95c0 1.98.52 3.84 1.51 5.48L2 22l4.71-1.55a9.9 9.9 0 0 0 5.33 1.55h.01c5.49 0 9.95-4.46 9.95-9.95C22 6.46 17.54 2 12.04 2zm5.79 14.38c-.24.67-1.41 1.29-1.95 1.35-.5.06-1.12.08-1.8-.14-.42-.13-.96-.31-1.65-.6-2.9-1.25-4.79-4.17-4.93-4.36-.13-.18-1.17-1.55-1.17-2.96s.74-2.1 1-2.39c.26-.29.57-.36.76-.36.19 0 .38 0 .55.01.17.01.4-.06.63.48.24.58.82 2 .89 2.14.07.14.11.31.02.5-.09.19-.14.31-.28.47-.14.16-.3.36-.43.48-.14.14-.28.29-.12.57.17.29.73 1.2 1.56 1.95 1.07.95 1.97 1.25 2.26 1.39.28.14.45.12.62-.07.17-.19.71-.83.9-1.11.19-.29.38-.24.64-.14.26.1 1.65.78 1.93.92.29.14.48.21.55.33.07.12.07.7-.17 1.37z" />
+                <svg aria-hidden="true"xmlns="http://www.w3.org/2000/svg"viewBox="0 0 24 24"className="h-5 w-5"fill="currentColor">
+                  <path d="M12.04 2C6.55 2 2.1 6.46 2.1 11.95c0 1.98.52 3.84 1.51 5.48L2 22l4.71-1.55a9.9 9.9 0 0 0 5.33 1.55h.01c5.49 0 9.95-4.46 9.95-9.95C22 6.46 17.54 2 12.04 2zm5.79 14.38c-.24.67-1.41 1.29-1.95 1.35-.5.06-1.12.08-1.8-.14-.42-.13-.96-.31-1.65-.6-2.9-1.25-4.79-4.17-4.93-4.36-.13-.18-1.17-1.55-1.17-2.96s.74-2.1 1-2.39c.26-.29.57-.36.76-.36.19 0 .38 0 .55.01.17.01.4-.06.63.48.24.58.82 2 .89 2.14.07.14.11.31.02.5-.09.19-.14.31-.28.47-.14.16-.3.36-.43.48-.14.14-.28.29-.12.57.17.29.73 1.2 1.56 1.95 1.07.95 1.97 1.25 2.26 1.39.28.14.45.12.62-.07.17-.19.71-.83.9-1.11.19-.29.38-.24.64-.14.26.1 1.65.78 1.93.92.29.14.48.21.55.33.07.12.07.7-.17 1.37z"/>
                 </svg>
               </a>
             </div>
@@ -233,8 +239,8 @@ export default function Contact() {
         </div>
 
         {/* Contact form */}
-        <form onSubmit={(e) => formSubmit(e)} className="flex flex-col w-full mt-8 md:mt-0">
-          <h3 className="text-2xl font-semibold mb-8 text-center md:text-left text-gray-800 dark:text-gray-100">
+        <form onSubmit={(e) => formSubmit(e)} noValidate className="card-surface relative flex w-full flex-col p-6 sm:p-8">
+          <h3 className="card-title mb-7 text-2xl">
             Send Me a Message
           </h3>
           {isSucess && (
@@ -243,12 +249,12 @@ export default function Contact() {
             </div>
           )}
 
-          <div className="flex flex-col w-full gap-10">
+          <div className="flex w-full flex-col gap-6">
             {/* Name */}
-            <div className="relative ">
+            <div>
               <label
                 htmlFor="name"
-                className="absolute -top-3 left-4 bg-[#f0f0f0] dark:bg-[#1e1e1e] px-2 text-sm font-medium text-gray-500 dark:text-gray-400 z-10 transition-colors"
+                className="mb-2 block text-sm font-semibold text-neutral-700"
               >
                 Name
               </label>
@@ -256,47 +262,54 @@ export default function Contact() {
                 value={name}
                 onChange={(e) => {
                   setName(e.target.value);
-                  if (error.nameError) setError((prev) => ({ ...prev, nameError: false }));
+                  if (error.nameError) setError((prev) => ({ ...prev, nameError: ""}));
                 }}
                 id="name"
+                maxLength={LIMITS.name}
                 autoComplete="name"
-                className={`w-full bg-transparent border-2 ${error.nameError ? "border-red-500" : "border-gray-300 dark:border-gray-600"} rounded-2xl p-5 outline-none focus:border-gray-800 dark:focus:border-gray-400 transition-colors text-gray-800 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500`}
+                aria-invalid={Boolean(error.nameError)}
+                aria-describedby={error.nameError ? "name-error" : undefined}
+                className={`field min-h-14 ${error.nameError ? "border-red-600" : ""}`}
                 placeholder="Enter your full name"
               />
               {error.nameError && (
-                <p className="text-red-500 mt-1 text-sm absolute -bottom-6 left-2">This field is required</p>
+                <p id="name-error"role="alert"className="mt-2 text-sm font-medium text-red-700">{error.nameError}</p>
               )}
             </div>
 
             {/* Email */}
-            <div className="relative ">
+            <div>
               <label
                 htmlFor="email"
-                className="absolute -top-3 left-4 bg-[#f0f0f0] dark:bg-[#1e1e1e] px-2 text-sm font-medium text-gray-500 dark:text-gray-400 z-10 transition-colors"
+                className="mb-2 block text-sm font-semibold text-neutral-700"
               >
-                Mail
+                Email
               </label>
               <input
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
-                  if (error.emailError) setError((prev) => ({ ...prev, emailError: false }));
+                  if (error.emailError) setError((prev) => ({ ...prev, emailError: ""}));
                 }}
                 id="email"
+                maxLength={LIMITS.email}
+                type="email"
                 autoComplete="email"
-                className={`w-full bg-transparent border-2 ${error.emailError ? "border-red-500" : "border-gray-300 dark:border-gray-600"} rounded-2xl p-5 outline-none focus:border-gray-800 dark:focus:border-gray-400 transition-colors text-gray-800 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500`}
+                aria-invalid={Boolean(error.emailError)}
+                aria-describedby={error.emailError ? "email-error" : undefined}
+                className={`field min-h-14 ${error.emailError ? "border-red-600" : ""}`}
                 placeholder="Enter your email"
               />
               {error.emailError && (
-                <p className="text-red-500 mt-1 text-sm absolute -bottom-6 left-2">{error.emailErrorMessage}</p>
+                <p id="email-error"role="alert"className="mt-2 text-sm font-medium text-red-700">{error.emailError}</p>
               )}
             </div>
 
             {/* Project / Message */}
-            <div className="relative ">
+            <div>
               <label
                 htmlFor="message"
-                className="absolute -top-3 left-4 bg-[#f0f0f0] dark:bg-[#1e1e1e] px-2 text-sm font-medium text-gray-500 dark:text-gray-400 z-10 transition-colors"
+                className="mb-2 block text-sm font-semibold text-neutral-700"
               >
                 Message
               </label>
@@ -304,31 +317,55 @@ export default function Contact() {
                 value={message}
                 onChange={(e) => {
                   setMessage(e.target.value);
-                  if (error.messageError) setError((prev) => ({ ...prev, messageError: false }));
+                  if (error.messageError) setError((prev) => ({ ...prev, messageError: ""}));
                 }}
                 id="message"
-                className={`w-full bg-transparent border-2 ${error.messageError ? "border-red-500" : "border-gray-300 dark:border-gray-600"} rounded-2xl p-5 outline-none focus:border-gray-800 dark:focus:border-gray-400 transition-colors resize-none h-28 text-gray-800 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500`}
+                maxLength={LIMITS.message}
+                aria-invalid={Boolean(error.messageError)}
+                aria-describedby={error.messageError ? "message-error" : undefined}
+                className={`field h-32 resize-none ${error.messageError ? "border-red-600" : ""}`}
                 placeholder="Hey Varoon, I'd like to discuss a project..."
               ></textarea>
               {error.messageError && (
-                <p className="text-red-500 mt-1 text-sm absolute -bottom-6 left-2">This field is required</p>
+                <p id="message-error"role="alert"className="mt-2 text-sm font-medium text-red-700">{error.messageError}</p>
               )}
             </div>
+
+            {/* Honeypot: off-screen, skipped by keyboard and screen
+                readers; only bots fill it, and the server drops those. */}
+            <div aria-hidden="true"className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden">
+              <label htmlFor="website">Website</label>
+              <input
+                id="website"
+                name="website"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+              />
+            </div>
+
+            {submitError && (
+              <p role="alert"className="text-sm font-medium text-red-700">
+                {submitError}
+              </p>
+            )}
 
             <button
               type="submit"
               disabled={isSubmitting}
-              className="self-start w-full active:scale-[0.98] hover:opacity-90 hover:scale-105 font-medium bg-neutral-800 text-white dark:bg-white dark:text-neutral-800 px-8 py-5 rounded-2xl flex items-center justify-center transition-all shadow-md group"
+              className="btn-primary group min-h-14 w-full text-base disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSubmitting ? "Sending..." : "Send Message"}
               {/* Send Icon */}
-              <svg
+              <svg aria-hidden="true"
                 xmlns="http://www.w3.org/2000/svg"
                 fill="none"
                 viewBox="0 0 24 24"
                 strokeWidth="1.5"
                 stroke="currentColor"
-                className="w-5 h-5 ml-3 group-hover:translate-x-1 transition-transform"
+                className="ml-1 h-5 w-5 transition-transform duration-200 group-hover:translate-x-1"
               >
                 <path
                   strokeLinecap="round"
@@ -339,6 +376,7 @@ export default function Contact() {
             </button>
           </div>
         </form>
+      </div>
       </div>
     </section>
   );

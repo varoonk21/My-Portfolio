@@ -52,8 +52,7 @@ export function useDriveVideos() {
 
         videoCache = { reels, videos, motion };
         setData(videoCache);
-      } catch (err) {
-        console.error("Error fetching drive videos:", err);
+      } catch {
         setError(true);
       } finally {
         setLoading(false);
