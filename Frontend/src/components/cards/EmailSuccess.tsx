@@ -1,8 +1,11 @@
 export default function EmailSuccess() {
   return (
-    <div className="bg-green-100/50 my-2 border-l-4 border-green-500 text-green-700 p-4 rounded-md selection:text-white selection:bg-green-200">
-      <p className="font-bold">Thanks for messaging!</p>
-      <p>I'll try to get in touch with you soon.</p>
+    <div
+      role="status"
+      className="my-2 rounded-[1rem] border border-green-700/20 bg-green-50 p-4 text-green-800"
+    >
+      <p className="font-semibold">Thanks for messaging!</p>
+      <p className="mt-0.5 text-[15px]">I'll try to get in touch with you soon.</p>
     </div>
   );
 }
