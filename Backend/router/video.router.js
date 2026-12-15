@@ -1,6 +1,7 @@
 import { Router } from "express";
-const router = Router();
 import { handleGetVideo } from "../controllers/video.controllers.js";
+
+const router = Router();
 
 router.get("/video", handleGetVideo);
 
