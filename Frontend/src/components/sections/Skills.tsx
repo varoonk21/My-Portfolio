@@ -9,26 +9,25 @@ type Skill = {
 
 const Skills: React.FC = () => {
   return (
-    <section id="skills" className="bg-[#f0f0f0] py-24 px-6">
-      <div className="max-w-dvw mx-auto text-center">
-        <h2 className="text-5xl cabinet font-bold text-neutral-900">Skills & Tools</h2>
-
-        <p className="mt-4 cabinet text-lg text-neutral-700 max-w-3xl mx-auto ">
-          Technologies and creative tools I use to build modern web experiences and digital content.
+    <section id="skills"className="section-shell bg-white">
+      <div className="section-container text-center">
+        <p className="section-eyebrow">Toolbox</p>
+        <h2 className="section-title mt-3">Skills &amp; Tools</h2>
+        <p className="section-subtitle mx-auto mt-4">
+          Technologies and creative tools I use to build full-stack web products and digital content.
         </p>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-6 mt-10">
+        <ul className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-5">
           {skills.map((skill: Skill) => (
-            <div
+            <li
               key={skill.name}
-              className="bg-white border border-neutral-200 rounded-xl p-6 flex flex-col items-center justify-center gap-3 hover:shadow-md hover:-translate-y-1 transition-all duration-300"
+              className="card-surface flex flex-col items-center justify-center gap-3 px-4 py-7"
             >
-              <Icon icon={skill.icon} width="40" />
-
-              <p className="text-sm font-medium text-neutral-700">{skill.name}</p>
-            </div>
+              <Icon icon={skill.icon} width="40"aria-hidden="true"/>
+              <span className="text-sm font-semibold tracking-[-0.01em] text-neutral-700">{skill.name}</span>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );
