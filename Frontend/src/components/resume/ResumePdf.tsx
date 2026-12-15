@@ -4,13 +4,17 @@ import user from "../../data/user.json";
 import skills from "../../data/skills.json";
 import experience from "../../data/experiences.json";
 import achievements from "../../data/achievements.json";
-import formatDate from "../../utils/formatDate";
+import projects from "../../data/projects.json";
 
-import type { Repo } from "../projects/FetchProjects";
-
-interface Props {
-  projects: Repo[];
-}
+/* Experience dates are stored as YYYY-MM; render as "Jun 2026". */
+const formatMonth = (value: string) => {
+  const [year, month] = value.split("-");
+  if (!year || !month) return value;
+  return new Date(Number(year), Number(month) - 1).toLocaleDateString("en-US", {
+    month: "short",
+    year: "numeric",
+  });
+};
 
 const normalizeLink = (url: string) => {
   if (!url.startsWith("http")) {
@@ -21,8 +25,8 @@ const normalizeLink = (url: string) => {
 
 const styles = StyleSheet.create({
   page: {
-    padding: 18,
-    fontSize: 10.5,
+    padding: 16,
+    fontSize: 10,
     fontFamily: "Helvetica",
     lineHeight: 1.3,
   },
@@ -68,7 +72,7 @@ const styles = StyleSheet.create({
   },
 
   section: {
-    marginTop: 6,
+    marginTop: 4,
   },
 
   sectionTitle: {
@@ -76,7 +80,7 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     borderBottom: "1.5px solid black",
     paddingBottom: 2,
-    marginBottom: 8,
+    marginBottom: 5,
   },
 
   summary: {
@@ -121,13 +125,13 @@ const styles = StyleSheet.create({
   },
 });
 
-export default function ResumePDF({ projects }: Props) {
+export default function ResumePDF() {
   const education = achievements.filter((a) => a.type === "Education");
   const certifications = achievements.filter((a) => a.type !== "Education");
 
   return (
     <Document>
-      <Page size="A4" style={styles.page}>
+      <Page size="A4"style={styles.page}>
         {/* HEADER */}
 
         <View style={styles.header}>
@@ -176,7 +180,7 @@ export default function ResumePDF({ projects }: Props) {
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Skills</Text>
-          <Text>{skills.map((skill, i) => `${skill.name}${i !== skills.length - 1 ? " • " : ""}`)}</Text>
+          <Text>{skills.map((skill, i) => `${skill.name}${i !== skills.length - 1 ? "• " : ""}`)}</Text>
         </View>
 
         {/* EXPERIENCE */}
@@ -190,7 +194,7 @@ export default function ResumePDF({ projects }: Props) {
                 <Text style={styles.bold}>{exp.position}</Text>
 
                 <Text style={styles.smallDate}>
-                  {exp.startDate} – {exp.isCurrentRole ? "Present" : exp.endDate}
+                  {formatMonth(exp.startDate)} – {exp.isCurrentRole ? "Present" : formatMonth(exp.endDate)}
                 </Text>
               </View>
 
@@ -221,21 +225,22 @@ export default function ResumePDF({ projects }: Props) {
             <Text style={styles.sectionTitle}>Projects</Text>
 
             {projects.map((project) => (
-              <View key={project.name} style={{ marginBottom: 5 }}>
+              <View key={project.id} style={{ marginBottom: 5 }}>
                 <View style={styles.rowBetween}>
-                  <Link src={normalizeLink(project.homepage || project.html_url)}>
-                    <Text style={styles.projectTitle}>{project.name.replaceAll("-", " ")}</Text>
-                  </Link>
+                  {project.links[0] ? (
+                    <Link src={normalizeLink(project.links[0].url)}>
+                      <Text style={styles.projectTitle}>{project.title}</Text>
+                    </Link>
+                  ) : (
+                    <Text style={styles.projectTitle}>{project.title}</Text>
+                  )}
 
-                  <Text style={styles.smallDate}>{formatDate(project.created_at, project.updated_at)}</Text>
+                  <Text style={styles.smallDate}>{project.period}</Text>
                 </View>
 
                 <Text style={{ ...styles.italic, fontSize: 9 }}>
                   <Text style={styles.bold}>Technologies: </Text>
-                  {project.topics
-                    .filter((t) => t !== "include")
-                    .slice(0, 4)
-                    .join(", ")}
+                  {project.tech.join(", ")}
                 </Text>
 
                 <Text style={styles.list}>{project.description}</Text>
