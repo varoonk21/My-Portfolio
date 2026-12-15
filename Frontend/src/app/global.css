@@ -1,23 +1,29 @@
 @import "tailwindcss";
 
-body {
-  font-family: "Inter", sans-serif;
-}
-
-@custom-variant dark (&:where(.dark, .dark *));
-
-button,
-a {
-  cursor: pointer;
-}
-
-html {
-  scroll-behavior: smooth;
-  overflow-x: hidden;
-}
-
-body {
-  overflow-x: hidden;
+/* Section E design tokens — clarity, deference, depth.
+   Black-and-white identity kept; CabinetGrotesk stays the display font.
+   Refined against the apple-design skill: size-specific tracking (§15),
+   translucent materials (§12), press feedback (§1), reduced
+   motion/transparency/contrast (§14). */
+:root {
+  --ink: #171717;
+  --ink-2: #404040;
+  --ink-3: #525252; /* WCAG AA on white and on --surface-alt */
+  --surface: #ffffff;
+  --surface-alt: #f5f5f7;
+  --hairline: rgb(0 0 0 / 0.08);
+  --hairline-strong: rgb(0 0 0 / 0.14);
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px -12px rgb(0 0 0 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.05), 0 20px 44px -16px rgb(0 0 0 / 0.18);
+  /* Radius scale: small surfaces / controls / cards. Pills are 999px. */
+  --radius-sm: 0.75rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.5rem;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-press: 100ms; /* §1: feedback on pointer-down */
+  --duration-fast: 180ms;
+  --duration-base: 280ms;
+  --nav-offset: 6.5rem;
 }
 
 @font-face {
@@ -28,6 +34,411 @@ body {
   font-display: swap;
 }
 
-.cabinet {
-  font-family: "CabinetGrotesk", sans-serif;
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  /* System sans stack renders crisply everywhere with no webfont
+     download; hosting Inter is a Section C decision. §15: default to
+     the platform font, body tracking near 0, optical sizing on. */
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-optical-sizing: auto;
+  letter-spacing: 0;
+  color: var(--ink);
+  background: var(--surface);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip; /* safety net; overflow causes fixed per-section */
+}
+
+::selection {
+  background: var(--ink);
+  color: #fff;
+}
+
+button,
+a {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+section[id] {
+  scroll-margin-top: var(--nav-offset);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+footer :focus-visible {
+  outline-color: #fff;
+}
+
+/* Custom classes live in the components layer so Tailwind utilities
+   (min-h-*, tracking-*) can still override them. Unlayered
+   CSS would silently beat every utility. */
+@layer components {
+  .cabinet {
+    font-family: "CabinetGrotesk", -apple-system, BlinkMacSystemFont,
+      "Segoe UI", sans-serif;
+    font-optical-sizing: auto;
+    /* No letter-spacing here: tracking is size-specific (§15) and is
+       set per use — display negative, small caps positive. */
+  }
+
+  /* Layout system */
+  .section-shell {
+    padding-block: clamp(4.5rem, 10vw, 7.5rem);
+    padding-inline: 1.5rem;
+  }
+  @media (min-width: 768px) {
+    .section-shell {
+      padding-inline: 2.5rem;
+    }
+  }
+  .section-container {
+    max-width: 72rem;
+    margin-inline: auto;
+    width: 100%;
+  }
+  /* Alternating section surfaces so adjacent sections separate
+     without dividers: alt / white / alt / white … */
+  .section-alt {
+    background: var(--surface-alt);
+  }
+
+  /* Typography scale — tracking tightens as size grows (§15) */
+  .section-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .section-title {
+    font-family: "CabinetGrotesk", -apple-system, BlinkMacSystemFont,
+      "Segoe UI", sans-serif;
+    font-optical-sizing: auto;
+    font-size: clamp(2.25rem, 5vw, 3.25rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .section-subtitle {
+    font-size: clamp(1.0625rem, 2vw, 1.1875rem);
+    line-height: 1.6;
+    color: var(--ink-3);
+    max-width: 42rem;
+    text-wrap: pretty;
+  }
+  .display-title {
+    font-family: "CabinetGrotesk", -apple-system, BlinkMacSystemFont,
+      "Segoe UI", sans-serif;
+    font-optical-sizing: auto;
+    font-size: clamp(2.75rem, 8.5vw, 6rem);
+    font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  /* Card-level heading: 22–24px, tracking -0.02em, leading 1.2 */
+  .card-title {
+    font-family: "CabinetGrotesk", -apple-system, BlinkMacSystemFont,
+      "Segoe UI", sans-serif;
+    font-optical-sizing: auto;
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  /* Small-caps metadata label: positive tracking for legibility */
+  .meta-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  /* Surfaces */
+  .card-surface {
+    background: var(--surface);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-soft);
+  }
+  .card-hover {
+    transition: transform var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out),
+      border-color var(--duration-base) var(--ease-out);
+  }
+  .card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lift);
+    border-color: var(--hairline-strong);
+  }
+  /* §1: press feedback on pointer-down. Large surfaces scale less
+     than small controls (0.99 vs 0.97) so the motion stays subtle. */
+  .card-hover:active {
+    transform: translateY(-4px) scale(0.99);
+    transition-duration: var(--duration-press);
+  }
+
+  /* Translucent materials (§12). Weight encodes hierarchy: the large
+     floating nav/menu sheet is the thickest material; small chips and
+     rails are lighter but more opaque so text stays vibrant over
+     busy backgrounds. Bright top edge = light catching the material. */
+  .glass {
+    background: rgb(255 255 255 / 0.68);
+    -webkit-backdrop-filter: blur(20px) saturate(1.8);
+    backdrop-filter: blur(20px) saturate(1.8);
+    border: 1px solid rgb(255 255 255 / 0.55);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.65),
+      0 16px 40px -12px rgb(0 0 0 / 0.22);
+  }
+  /* Once content scrolls under the nav, the material firms up. */
+  .glass-strong {
+    background: rgb(255 255 255 / 0.84);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7),
+      0 20px 44px -16px rgb(0 0 0 / 0.28);
+  }
+  .glass-chip {
+    background: rgb(255 255 255 / 0.8);
+    -webkit-backdrop-filter: blur(12px) saturate(1.8);
+    backdrop-filter: blur(12px) saturate(1.8);
+    border: 1px solid rgb(255 255 255 / 0.5);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6),
+      0 8px 24px -10px rgb(0 0 0 / 0.25);
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.8rem;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    /* Vibrancy (§12): heavier, higher-contrast text over blur,
+       never flat grey. */
+    color: var(--ink);
+    letter-spacing: 0.01em;
+  }
+  /* Solid tag chip (tech stacks, roles) — one style everywhere. */
+  .chip-solid {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.375rem 0.75rem;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 0.05);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+
+  /* Controls */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0.75rem 1.6rem;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    letter-spacing: -0.01em;
+    box-shadow: var(--shadow-soft);
+    transition: transform var(--duration-press) ease-out,
+      background-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out);
+  }
+  .btn-primary:hover {
+    background: #262626;
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-lift);
+  }
+  .btn-primary:active {
+    transform: scale(0.97);
+  }
+  /* Secondary pill: glass material over busy backgrounds (hero),
+     same geometry/press feedback as .btn-primary. */
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0.75rem 1.6rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.8);
+    -webkit-backdrop-filter: blur(12px) saturate(1.8);
+    backdrop-filter: blur(12px) saturate(1.8);
+    border: 1px solid rgb(255 255 255 / 0.5);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), var(--shadow-soft);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    letter-spacing: -0.01em;
+    transition: transform var(--duration-press) ease-out,
+      background-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out);
+  }
+  .btn-secondary:hover {
+    background: rgb(255 255 255 / 0.92);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-lift);
+  }
+  .btn-secondary:active {
+    transform: scale(0.97);
+  }
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    min-width: 2.75rem;
+    border-radius: 999px;
+    transition: transform var(--duration-press) ease-out,
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out);
+  }
+  .icon-btn:hover {
+    transform: translateY(-1px);
+  }
+  .icon-btn:active {
+    transform: scale(0.97);
+  }
+  /* §1 press feedback for pill/tab/link controls that aren't
+     .btn-primary/.icon-btn: instant scale on pointer-down. */
+  .pressable {
+    transition: transform var(--duration-press) ease-out,
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out);
+  }
+  .pressable:active {
+    transform: scale(0.97);
+  }
+  /* Large pressable surfaces (selector rows, contact rows) scale
+     less so the feedback stays subtle at that size. */
+  .pressable-lg:active {
+    transform: scale(0.99);
+  }
+  /* Text links: opacity dip instead of scale (scaling inline text
+     reads as a layout shift). */
+  .pressable-text {
+    transition: opacity var(--duration-press) ease-out,
+      color var(--duration-fast) var(--ease-out);
+  }
+  .pressable-text:active {
+    opacity: 0.55;
+  }
+
+  /* Form fields — one style for input + textarea */
+  .field {
+    width: 100%;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--hairline-strong);
+    background: var(--surface-alt);
+    padding: 1rem 1.25rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--ink);
+    transition: background-color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out),
+      box-shadow var(--duration-fast) var(--ease-out);
+  }
+  .field::placeholder {
+    color: var(--ink-3);
+  }
+  .field:focus {
+    background: var(--surface);
+    border-color: var(--ink);
+    outline: none;
+    box-shadow: 0 0 0 3px rgb(0 0 0 / 0.12);
+  }
+}
+
+/* §14 Reduced motion: cross-fades instead of travel/springs.
+   JS-driven motion checks useReducedMotion() per component; this
+   covers CSS transitions/animations. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-property: opacity, color, background-color, border-color,
+      box-shadow !important;
+    transition-duration: 200ms !important;
+  }
+  .card-hover:hover,
+  .card-hover:active,
+  .btn-primary:hover,
+  .btn-primary:active,
+  .btn-secondary:hover,
+  .btn-secondary:active,
+  .icon-btn:hover,
+  .icon-btn:active,
+  .pressable:active,
+  .pressable-lg:active {
+    transform: none;
+  }
+}
+
+/* §14 Reduced transparency: translucent materials go solid. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-strong,
+  .glass-chip,
+  .btn-secondary {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-color: var(--hairline-strong);
+  }
+}
+
+/* §14 More contrast: solid surfaces, defined borders, darker
+   secondary text. */
+@media (prefers-contrast: more) {
+  :root {
+    --ink-2: #262626;
+    --ink-3: #333333;
+    --hairline: rgb(0 0 0 / 0.28);
+    --hairline-strong: rgb(0 0 0 / 0.45);
+  }
+  .glass,
+  .glass-strong,
+  .glass-chip,
+  .btn-secondary {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-color: rgb(0 0 0 / 0.45);
+  }
+  .card-surface,
+  .field {
+    border-color: rgb(0 0 0 / 0.4);
+  }
 }
