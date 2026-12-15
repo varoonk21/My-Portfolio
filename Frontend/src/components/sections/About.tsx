@@ -1,82 +1,98 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Icon } from "@iconify/react";
 import User from "../../data/user.json";
-import { PDFDownloadLink } from "@react-pdf/renderer";
-import ResumePDF from "../resume/ResumePdf";
-import { fetchProjects, type Repo } from "../projects/FetchProjects";
+
+const CHIPS = [
+  { icon: "mdi:web", label: "Full-Stack Development", className: "left-4 top-5" },
+  { icon: "mdi:video-outline", label: "Video Editing", className: "right-4 top-24" },
+  { icon: "mdi:palette-outline", label: "UI/UX Design", className: "bottom-5 left-4" },
+];
 
 const About: React.FC = () => {
-  const [projects, setProjects] = useState<Repo[]>([]);
+  const [preparingResume, setPreparingResume] = useState(false);
 
-  useEffect(() => {
-    const loadProjects = async () => {
-      try {
-        const data = await fetchProjects();
-        setProjects(data);
-      } catch (error) {
-        console.error("Failed to load projects:", error);
-        setProjects([]);
-      }
-    };
-    loadProjects();
-  }, []);
+  /* @react-pdf/renderer is ~1.4 MB of the old bundle — load it and the
+     resume document only when the button is actually pressed (§1:
+     nothing heavy on the initial-load path). */
+  const downloadResume = async () => {
+    if (preparingResume) return;
+    setPreparingResume(true);
+    try {
+      const [{ pdf }, { default: ResumePDF }] = await Promise.all([
+        import("@react-pdf/renderer"),
+        import("../resume/ResumePdf"),
+      ]);
+      const blob = await pdf(<ResumePDF />).toBlob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "Varoon-Kumar-Resume.pdf";
+      link.click();
+      URL.revokeObjectURL(url);
+    } finally {
+      setPreparingResume(false);
+    }
+  };
 
   return (
-    <section id="about" className="bg-[#f0f0f0] py-24 px-6 w-full">
-      <div className="flex flex-col items-center justify-center mb-10 sm:mb-20 ">
-        <span className="text-5xl cabinet font-bold text-neutral-900">About Me</span>
-        <span className="text-lg cabinet font-light text-neutral-700">My Introduction</span>
-      </div>
-      <div className="w-full grid md:grid-cols-2 gap-16 items-center">
-        <div>
-          <h2 className="text-4xl md:text-5xl cabinet font-bold text-neutral-900 leading-tight">
-            Your Creative <br /> Developer Partner
-          </h2>
-
-          <div className="mt-6 space-y-3 text-neutral-600 ">
-            {User.about.map((text, index) => (
-              <p key={index}>{text}</p>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-3 mt-8">
-            <a
-              href="#contact"
-              className="bg-neutral-900 text-white px-6 py-3 rounded-xl hover:bg-neutral-800 transition"
-            >
-              Hire Me
-            </a>
-
-            <div className="active:scale-[0.98] hover:opacity-90 hover:scale-105 font-medium bg-neutral-900 text-white dark:bg-white dark:text-neutral-800 px-6 py-3 rounded-xl flex items-center justify-center transition-all shadow-md group gap-2">
-              <Icon icon="mdi:file-document" width="20" />
-              <PDFDownloadLink document={<ResumePDF projects={projects} />} fileName="Varoon-Kumar-Resume.pdf">
-                {({ loading }) => (loading ? "Preparing Resume..." : "Resume")}
-              </PDFDownloadLink>
-            </div>
-          </div>
+    <section id="about"className="section-shell section-alt">
+      <div className="section-container">
+        <div className="mb-12 flex flex-col items-center text-center">
+          <p className="section-eyebrow">My Introduction</p>
+          <h2 className="section-title mt-3">About Me</h2>
         </div>
 
-        <div className="relative flex justify-center">
-          <div className="relative bg-neutral-200 rounded-2xl p-4">
-            <img
-              src="/img/me.webp"
-              alt="Varoon Kumar"
-              className="rounded-xl neutralscale-100 hover:neutralscale-0 hover:scale-105 transition-all duration-500 ease-in-out object-cover w-100 h-100"
-            />
+        <div className="grid items-center gap-12 md:grid-cols-2 lg:gap-20">
+          <div className="mx-auto w-full max-w-xl md:mx-0">
+            <h3 className="cabinet text-3xl font-bold leading-[1.12] tracking-[-0.02em] text-neutral-900 md:text-4xl">
+              Building products, <br /> end to end
+            </h3>
 
-            <div className="absolute top-20 -left-2 md:-left-8  font-semibold  bg-white shadow-md px-4 py-2 rounded-lg flex items-center gap-2 text-sm animate-[bounce_1.5s_ease-in_infinite]">
-              <Icon icon="mdi:palette-outline" width={18} />
-              UI/UX Design
+            <div className="mt-6 space-y-4 text-[17px] leading-relaxed text-neutral-700">
+              {User.about.map((text, index) => (
+                <p key={index}>{text}</p>
+              ))}
             </div>
 
-            <div className="absolute top-50 -right-4 md:-right-10  font-semibold bg-white shadow-md px-4 py-2 rounded-lg flex items-center gap-2 text-sm animate-[bounce_1.5s_ease-in_infinite]">
-              <Icon icon="mdi:video-outline" width={18} />
-              Video Editing
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <a href="#contact"className="btn-primary">
+                Get in Touch
+              </a>
+              <button
+                type="button"
+                onClick={downloadResume}
+                disabled={preparingResume}
+                aria-busy={preparingResume}
+                className="btn-primary disabled:opacity-70"
+              >
+                <Icon icon="mdi:file-document"width="20"aria-hidden="true"/>
+                {preparingResume ? "Preparing Resume..." : "Resume"}
+              </button>
             </div>
+          </div>
 
-            <div className="absolute bottom-6 -left-2 md:-left-10 font-semibold bg-white shadow-md px-4 py-2 rounded-lg flex items-center gap-2 text-sm animate-[bounce_1.5s_ease-in_infinite]">
-              <Icon icon="mdi:web" width={18} />
-              Web Development
+          <div className="relative mx-auto w-full max-w-md">
+            <div className="card-surface overflow-hidden p-3">
+              <div className="relative overflow-hidden rounded-[0.75rem]">
+                <img
+                  src="/img/me.webp"
+                  alt="Portrait of Varoon Kumar"
+                  width={760}
+                  height={950}
+                  loading="lazy"
+                  decoding="async"
+                  className="aspect-[4/5] w-full object-cover"
+                />
+                {CHIPS.map((chip) => (
+                  <span
+                    key={chip.label}
+                    className={`glass-chip chip absolute ${chip.className}`}
+                  >
+                    <Icon icon={chip.icon} width={16} aria-hidden="true"/>
+                    {chip.label}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
         </div>
