@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "npm run typecheck && vite build",
     "lint": "eslint .",
     "preview": "vite preview"
   },
@@ -14,11 +15,8 @@
     "@tailwindcss/vite": "^4.1.18",
     "@types/node": "^25.3.5",
     "motion": "^12.34.1",
-    "plyr": "^3.8.4",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "react-player": "^3.4.0",
-    "react-to-print": "^3.3.0",
     "tailwindcss": "^4.1.18",
     "typescript": "^5.9.3"
   },
