@@ -1,153 +1,176 @@
-"use client";
-
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useState } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { SPRING_HOUSE, CROSS_FADE } from "../../utils/motion";
 import { Icon } from "@iconify/react";
+
+const LINKS = [
+  { name: "Home", href: "#home", id: "home" },
+  { name: "About", href: "#about", id: "about" },
+  { name: "Skills", href: "#skills", id: "skills" },
+  { name: "Projects", href: "#projects", id: "projects" },
+  { name: "Experience", href: "#experience", id: "experience" },
+  { name: "Achievements", href: "#achievements", id: "achievements" },
+  { name: "Contact", href: "#contact", id: "contact" },
+];
 
 export default function Navbar() {
   const [hidden, setHidden] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const [activeId, setActiveId] = useState("home");
+  const [scrolled, setScrolled] = useState(false);
+  const reduceMotion = useReducedMotion();
 
-  React.useEffect(() => {
+  useEffect(() => {
     let lastScrollY = window.scrollY;
-
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
-      if (currentScrollY > lastScrollY && currentScrollY > 150) {
-        setHidden(true);
-      } else {
-        setHidden(false);
-      }
+      setHidden(currentScrollY > lastScrollY && currentScrollY > 150);
+      setScrolled(currentScrollY > 24);
       lastScrollY = currentScrollY;
     };
-
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const links = [
-    { name: "Home", href: "#home" },
-    { name: "About", href: "#about" },
-    { name: "Skills", href: "#skills" },
-    { name: "Projects", href: "#projects" },
-    { name: "Experience", href: "#experience" },
-    { name: "Achievements", href: "#achievements" },
-    { name: "Contact", href: "#contact" },
-  ];
+  /* Active-section indication: the section crossing the viewport
+     centre band owns the highlight. */
+  useEffect(() => {
+    const sections = LINKS.map((l) => document.getElementById(l.id)).filter(
+      (el): el is HTMLElement => el !== null,
+    );
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActiveId(entry.target.id);
+        }
+      },
+      { rootMargin: "-40% 0px -55% 0px" },
+    );
+    sections.forEach((s) => observer.observe(s));
+    return () => observer.disconnect();
+  }, []);
 
-  const [isOpen, setIsOpen] = useState(false);
+  const linkClass = (id: string) =>
+    `pressable inline-flex min-h-11 items-center rounded-full px-3 lg:px-3.5 text-[13px] lg:text-sm font-semibold tracking-[-0.01em] whitespace-nowrap ${
+      activeId === id
+        ? "bg-neutral-900 text-white"
+        : "text-neutral-700 hover:bg-neutral-900/5 hover:text-neutral-900"
+    }`;
 
   return (
     <>
-      {/* Desktop Navbar */}
+      {/* Desktop navbar — floating glass pill */}
       <motion.div
-        variants={{
-          visible: { y: 0 },
-          hidden: { y: -100 },
-        }}
-        animate={hidden ? "hidden" : "visible"}
-        transition={{ duration: 0.35, ease: "easeInOut" }}
-        className="hidden md:flex fixed top-4 left-0 right-0 z-50 justify-center px-4"
+        variants={{ visible: { y: 0 }, hidden: { y: -110 } }}
+        animate={hidden && !reduceMotion ? "hidden" : "visible"}
+        transition={reduceMotion ? CROSS_FADE : SPRING_HOUSE}
+        className="hidden md:flex fixed top-4 left-0 right-0 z-50 justify-center px-4 pointer-events-none"
       >
-        <nav className="relative flex items-center px-6 py-3 backdrop-blur-md border border-neutral-300 rounded-xl w-full max-w-3xl">
-          <div className="text-xl font-bold tracking-widest pr-4">
-            <a href="#home">VK</a>
-          </div>
-          <div className="h-6 w-px bg-neutral-400 mx-2"></div>
-          <ul className="flex items-center justify-center gap-6 flex-1">
-            {links
-              .filter((link) => link.name !== "Contact")
-              .map((link) => (
-                <li key={link.name}>
-                  <a
-                    href={link.href}
-                    className="hover:text-neutral-500 text-neutral-900 font-semibold capitalize transition-colors"
-                  >
-                    {link.name}
-                  </a>
-                </li>
-              ))}
+        <nav
+          aria-label="Primary"
+          className={`glass ${scrolled ? "glass-strong" : ""} pointer-events-auto relative flex items-center gap-1 rounded-full py-2 pl-5 pr-2 w-full max-w-4xl transition-[background-color,box-shadow] [transition-duration:var(--duration-base)]`}
+        >
+          <a
+            href="#home"
+            aria-label="Varoon Kumar — home"
+            className="cabinet pressable-text inline-flex min-h-11 items-center pr-2 text-lg font-bold tracking-[0.18em] text-neutral-900"
+          >
+            VK
+          </a>
+          <span aria-hidden="true"className="h-6 w-px bg-neutral-900/10"/>
+          <ul className="flex flex-1 items-center justify-center gap-0.5 lg:gap-1">
+            {LINKS.filter((link) => link.name !== "Contact").map((link) => (
+              <li key={link.name}>
+                <a
+                  href={link.href}
+                  aria-current={activeId === link.id ? "true" : undefined}
+                  className={linkClass(link.id)}
+                >
+                  {link.name}
+                </a>
+              </li>
+            ))}
           </ul>
-          <div className="h-6 w-px bg-neutral-400 ml-2 mr-6"></div>
-          <button className="bg-neutral-900 text-white px-4 py-2 rounded-lg hover:bg-neutral-800 transition-colors group">
-            <a href="#contact" className="flex items-center gap-2 group-hover:scale-105 transition-transform">
-              Contact
-            </a>
-          </button>
+          <a
+            href="#contact"
+            aria-current={activeId === "contact" ? "true" : undefined}
+            className="btn-primary min-h-11 px-5 py-2 text-sm"
+          >
+            Contact
+          </a>
         </nav>
       </motion.div>
 
-      {/* Mobile Navbar Overlay Button */}
-      <motion.div
-        className="md:hidden fixed z-60 backdrop-blur-md border border-neutral-300 text-neutral-900 bg-white/70 shadow-2xl overflow-hidden"
-        initial={false}
-        animate={isOpen ? "open" : "closed"}
-        variants={{
-          closed: {
-            top: "16px",
-            right: "16px",
-            width: "56px",
-            height: "56px",
-            borderRadius: "22px",
-          },
-          open: {
-            top: "16px",
-            right: "16px",
-            width: "calc(100vw - 32px)",
-            height: "450px",
-            borderRadius: "24px",
-          },
-        }}
-        transition={{ type: "spring", stiffness: 400, damping: 30 }}
-      >
-        <AnimatePresence mode="wait">
+      {/* Mobile menu — sheet materializes from its trigger (§7/§12):
+          same top-right origin and path in and out, critically-damped
+          spring, transform/opacity only (§11). */}
+      <div className="md:hidden fixed right-4 top-4 z-[60]">
+        <AnimatePresence initial={false}>
           {!isOpen ? (
             <motion.button
               key="menu-btn"
-              initial={{ opacity: 0, scale: 0.8 }}
+              type="button"
+              aria-label="Open menu"
+              aria-expanded={false}
+              aria-controls="mobile-menu"
+              initial={{ opacity: 0, scale: reduceMotion ? 1 : 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.8 }}
-              transition={{ duration: 0.15 }}
+              exit={{ opacity: 0, scale: reduceMotion ? 1 : 0.9 }}
+              transition={reduceMotion ? CROSS_FADE : SPRING_HOUSE}
+              style={{ transformOrigin: "top right"}}
               onClick={() => setIsOpen(true)}
-              className="absolute text-neutral-900 inset-0 w-full h-full flex items-center justify-center cursor-pointer"
+              className="glass glass-chip pressable flex h-14 w-14 items-center justify-center rounded-[1.25rem] text-neutral-900"
             >
-              <Icon icon="mdi:menu" width={28} />
+              <Icon icon="mdi:menu"width={24} aria-hidden="true"/>
             </motion.button>
           ) : (
             <motion.div
               key="menu-content"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className=" p-6 flex flex-col"
+              initial={{ opacity: 0, scale: reduceMotion ? 1 : 0.92 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: reduceMotion ? 1 : 0.92 }}
+              transition={reduceMotion ? CROSS_FADE : SPRING_HOUSE}
+              id="mobile-menu"
+              style={{ transformOrigin: "top right"}}
+              className="glass glass-strong w-[calc(100vw-2rem)] overflow-hidden rounded-[1.5rem] p-4 text-neutral-900"
             >
-              <div className="flex justify-end mb-4">
+              <div className="mb-1 flex items-center justify-between pl-3">
+                <span className="cabinet text-base font-bold tracking-[0.18em]">VK</span>
                 <button
+                  type="button"
+                  aria-label="Close menu"
+                  aria-expanded={true}
+                  aria-controls="mobile-menu"
                   onClick={() => setIsOpen(false)}
-                  className="p-2 -mr-2 -mt-2 cursor-pointer text-neutral-900 hover:text-white"
+                  className="icon-btn text-neutral-900 hover:bg-neutral-900/5"
                 >
-                  <Icon icon="mdi:close" width={32} />
+                  <Icon icon="mdi:close"width={24} aria-hidden="true"/>
                 </button>
               </div>
-              <div className="flex flex-col gap-2 px-2 overflow-y-auto pb-4">
-                {links.map((link) => (
+              <nav aria-label="Mobile"className="flex flex-col">
+                {LINKS.map((link) => (
                   <a
                     key={link.name}
                     href={link.href}
                     onClick={() => setIsOpen(false)}
-                    className="text-neutral-900 text-lg font-bold cabinet tracking-wide flex items-center justify-between group py-1"
+                    aria-current={activeId === link.id ? "true" : undefined}
+                    className={`cabinet pressable flex min-h-12 items-center justify-between rounded-[1rem] px-3 text-lg font-semibold tracking-[-0.02em] ${
+                      activeId === link.id
+                        ? "bg-neutral-900 text-white"
+                        : "text-neutral-900 hover:bg-neutral-900/5"
+                    }`}
                   >
                     <span>{link.name}</span>
-                    <span className="text-neutral-900/30 text-2xl group-hover:text-neutral-900 transition-colors">
+                    <span aria-hidden="true"className="text-xl opacity-40">
                       +
                     </span>
                   </a>
                 ))}
-              </div>
+              </nav>
             </motion.div>
           )}
         </AnimatePresence>
-      </motion.div>
+      </div>
     </>
   );
 }
