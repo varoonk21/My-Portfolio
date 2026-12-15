@@ -1,23 +1,39 @@
 [
   {
-    "name": "Html",
-    "icon": "logos:html-5"
-  },
-  {
-    "name": "Tailwind CSS",
-    "icon": "logos:tailwindcss-icon"
+    "name": "TypeScript",
+    "icon": "logos:typescript-icon"
   },
   {
     "name": "JavaScript",
     "icon": "logos:javascript"
   },
   {
-    "name": "React.js",
+    "name": "React",
     "icon": "logos:react"
   },
   {
-    "name": "Typescript",
-    "icon": "logos:typescript-icon"
+    "name": "Node.js",
+    "icon": "logos:nodejs-icon"
+  },
+  {
+    "name": "Express.js",
+    "icon": "logos:express"
+  },
+  {
+    "name": "MongoDB",
+    "icon": "logos:mongodb-icon"
+  },
+  {
+    "name": "REST APIs",
+    "icon": "mdi:api"
+  },
+  {
+    "name": "Tailwind CSS",
+    "icon": "logos:tailwindcss-icon"
+  },
+  {
+    "name": "HTML5",
+    "icon": "logos:html-5"
   },
   {
     "name": "Framer Motion",
@@ -32,19 +48,15 @@
     "icon": "logos:wordpress-icon"
   },
   {
+    "name": "Git",
+    "icon": "logos:git-icon"
+  },
+  {
     "name": "Adobe Premiere Pro",
     "icon": "logos:adobe-premiere"
   },
   {
     "name": "Adobe Illustrator",
     "icon": "logos:adobe-illustrator"
-  },
-  {
-    "name": "Vs Code",
-    "icon": "logos:visual-studio-code"
-  },
-  {
-    "name": "Git",
-    "icon": "logos:git-icon"
   }
 ]

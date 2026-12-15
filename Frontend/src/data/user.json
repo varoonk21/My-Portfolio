@@ -1,26 +1,25 @@
 {
   "name": "Varoon Kumar",
-  "title": "Frontend Developer & Video Editor",
-  "intro": "I combine design, technology, and storytelling to create impactful digital experiences.",
+  "title": "Full-Stack Developer & Video Editor",
+  "intro": "Software Engineering & Visual Artist",
   "location": "Hyderabad, Sindh, Pakistan",
   "contact": {
     "phone": "+92 317 3937073",
     "email": "varoonk21@gmail.com",
-    "whatsapp": "https://wa.me/923173937073?",
-    "website": "varoon.site"
+    "whatsapp": "https://wa.me/923173937073",
+    "website": "varoonkumar.dev"
   },
   "social": {
     "github": {
       "userName": "varoonk21",
-      "url": "https://github.com/varoonk21",
-      "reposFetchLimit": 20
+      "url": "https://github.com/varoonk21"
     },
     "linkedin": "https://www.linkedin.com/in/varoonk21/"
   },
   "about": [
-    "I am an aspiring Frontend Developer and Video Editor who enjoys creating engaging digital experiences using modern web technologies and creative storytelling.",
-    "I am currently pursuing a Bachelor's in Software Engineering at MUET, while building my skills in React, Tailwind CSS, and web development.",
-    "I love combining design, technology, and creativity to craft meaningful and impactful digital products."
+    "I am a full-stack developer and video editor who builds complete web products, from React and TypeScript frontends to Node.js, Express, and MongoDB backends.",
+    "I am a final-year Bachelor's student in Software Engineering at MUET Jamshoro, where I lead AutoSocial, my final year project: an AI-powered platform for generating, scheduling, and publishing social media content.",
+    "Alongside development, I have edited video professionally since 2023. I combine that sense of design and storytelling with engineering to build products people enjoy using."
   ],
-  "summary": "Aspiring Frontend Developer and Creative Video Editor with a strong foundation in visual storytelling and modern web technologies. Experienced in freelance video editing, leading videography teams, and producing engaging digital content for organizations and brands. Currently pursuing a Bachelor’s in Software Engineering at MUET, with growing expertise in Typescript, React, Tailwind CSS, and full-stack development. I love combining design, technology, and creativity to build impactful digital experiences."
+  "summary": "Full-stack developer and video editor, and a final-year Software Engineering student at MUET Jamshoro. I build web products with React, TypeScript, Tailwind CSS, Node.js, Express.js, and MongoDB, including AutoSocial, an AI-powered social media publishing platform I lead as my final year project. I completed a Full Stack Developer internship at Indus Technetronic in 2026 and have professional video editing experience with PreMed.PK and Vision Media Agency."
 }

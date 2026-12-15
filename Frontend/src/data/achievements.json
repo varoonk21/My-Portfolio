@@ -2,12 +2,13 @@
   {
     "id": 1,
     "type": "Education",
-    "time": "2022 - 2026",
+    "time": "2022 – Present",
     "name": "Bachelor's in Software Engineering",
     "place": "Mehran University of Engineering and Technology, Jamshoro",
     "url": "https://www.muet.edu.pk/",
-    "shortDesc": "Currently pursuing a <b>Bachelor’s degree in Software Engineering</b> with focus on modern software development and practical projects.",
+    "shortDesc": "Final-year <b>Bachelor's student in Software Engineering</b> with a focus on modern software development and practical projects.",
     "KeyAchievement": [
+      "Leading AutoSocial, an AI-powered social media publishing platform, as my final year project.",
       "Studying core subjects including Data Structures, Web Development, Databases, OOP, and Artificial Intelligence.",
       "Completed multiple practical projects focused on full-stack web development and real-world software solutions.",
       "Developed a strong foundation in software design, algorithms, system architecture, and collaborative team projects."
